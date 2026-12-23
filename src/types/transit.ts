@@ -179,10 +179,12 @@ export interface TripFolder {
 }
 
 export interface BusRouteCatalogItem {
+  key: string;
   number: string;
   group: string;
+  groupFile: string;
   description: string;
-  originQuery: string;
-  destinationQuery: string;
+  directionId: string;
+  stopCount: number;
   isSchool?: boolean;
 }
