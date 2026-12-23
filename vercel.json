@@ -1,0 +1,9 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/tfnsw", "destination": "/api/tfnsw" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

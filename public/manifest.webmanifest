@@ -1,0 +1,29 @@
+{
+  "name": "TripView Web — Sydney Live Transit",
+  "short_name": "TripView Web",
+  "description": "1:1 iOS Dark Mode real-time Sydney public transport departures, live GPS vehicle tracking, and persistent saved trips.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

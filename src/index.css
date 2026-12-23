@@ -1,0 +1,317 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --ios-bg: #000000;
+    --ios-bg-elevated: #121214;
+    --ios-card: #1c1c1e;
+    --ios-card-pressed: #2c2c2e;
+    --ios-separator: #38383a;
+    --ios-label: #ffffff;
+    --ios-label-secondary: rgba(235, 235, 245, 0.62);
+    --ios-label-tertiary: rgba(235, 235, 245, 0.36);
+    --ios-blue: #0a84ff;
+    --ios-green: #30d158;
+    --ios-orange: #ff9f0a;
+    --ios-yellow: #ffd60a;
+    --ios-red: #ff453a;
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+}
+
+/* App Shell: iPhone 13 mini (375×812) friendly centered frame on desktop, full-bleed on mobile */
+.tv-shell {
+  width: 100%;
+  height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: #111113;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 500px) {
+  body {
+    background: radial-gradient(circle at top, #181a20 0%, #050507 65%);
+  }
+  .tv-shell {
+    height: min(100dvh, 880px);
+    margin-top: max(0px, calc((100dvh - 880px) / 2));
+    border-radius: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  }
+}
+
+/* Safe area padding helpers */
+.pt-safe {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.pb-safe {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+/* Glassmorphic Header Circle Button (1:1 TripView iOS Dark Mode) */
+.ios-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: rgba(58, 58, 62, 0.72);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 0.75px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  transition: transform 120ms ease, background-color 120ms ease;
+  cursor: pointer;
+}
+.ios-glass-btn:active {
+  transform: scale(0.93);
+  background: rgba(82, 82, 88, 0.85);
+}
+
+.ios-glass-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: rgba(58, 58, 62, 0.72);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 0.75px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 120ms ease, background-color 120ms ease;
+  cursor: pointer;
+}
+.ios-glass-pill-btn:active {
+  transform: scale(0.95);
+  background: rgba(82, 82, 88, 0.85);
+}
+
+/* Floating Bottom Segmented Capsule (By Name / By Distance / By Map) */
+.ios-floating-capsule {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 9999px;
+  background: rgba(34, 44, 52, 0.76);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.ios-capsule-tab {
+  position: relative;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.88);
+  transition: background-color 150ms ease, color 150ms ease;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ios-capsule-tab[data-active="true"] {
+  background: rgba(25, 45, 115, 0.58);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 0.75px rgba(120, 165, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.ios-capsule-tab-neutral[data-active="true"] {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Custom sleek dark scrollbar */
+.tv-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tv-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dark header blur */
+.ios-header-glass {
+  background: rgba(22, 22, 24, 0.84);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Leaflet Dark Overrides */
+.leaflet-container {
+  background: #14171c !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important;
+}
+.leaflet-control-attribution {
+  background: rgba(15, 15, 18, 0.65) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-size: 9px !important;
+  padding: 1px 4px !important;
+}
+.leaflet-control-attribution a {
+  color: rgba(130, 185, 255, 0.7) !important;
+}
+.leaflet-popup-content-wrapper {
+  background: rgba(28, 28, 30, 0.94) !important;
+  color: #ffffff !important;
+  border: 0.75px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(18px);
+}
+.leaflet-popup-tip {
+  background: rgba(28, 28, 30, 0.94) !important;
+}
+.leaflet-popup-close-button {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Red Pushpin Marker matching TripView screenshot 1 */
+.tv-pushpin {
+  position: relative;
+  width: 22px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+.tv-pushpin-head {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #ff7a70 0%, #ef2d22 55%, #b5150c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+  z-index: 2;
+}
+.tv-pushpin-stem {
+  width: 2.5px;
+  height: 20px;
+  background: linear-gradient(90deg, #9ca3af 0%, #f3f4f6 50%, #6b7280 100%);
+  margin-top: -1px;
+  border-radius: 0 0 2px 2px;
+  z-index: 1;
+}
+.tv-pushpin-shadow {
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.55);
+  filter: blur(1px);
+}
+
+/* Blue User Location Dot matching TripView screenshot 1 */
+.tv-user-dot-wrap {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tv-user-dot-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: rgba(10, 132, 255, 0.28);
+  animation: tvPulse 2.4s ease-out infinite;
+}
+.tv-user-dot-core {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #2f8fff;
+  border: 3px solid #d7dce3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+}
+
+@keyframes tvPulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Live Vehicle Marker + Floating Callout */
+.tv-vehicle-marker-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tv-vehicle-callout {
+  position: absolute;
+  bottom: 26px;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(24, 24, 28, 0.94);
+  border: 0.75px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(18px);
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tv-vehicle-callout::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 9px;
+  height: 9px;
+  background: rgba(24, 24, 28, 0.94);
+  border-right: 0.75px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 0.75px solid rgba(255, 255, 255, 0.2);
+}
+.tv-vehicle-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 3px 10px rgba(0, 0, 0, 0.7);
+}
