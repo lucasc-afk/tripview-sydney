@@ -10,6 +10,38 @@ import type {
 
 const API_BASE = '/api/tfnsw';
 
+function extractErrorMessage(errData: unknown, rawText: string, status: number): string {
+  if (errData && typeof errData === 'object') {
+    const obj = errData as Record<string, any>;
+    if (typeof obj.error === 'string' && obj.error.trim()) {
+      return `HTTP ${status}: ${obj.error.trim()}`;
+    }
+    if (obj.error && typeof obj.error === 'object') {
+      const code = obj.error.code ? `[${obj.error.code}] ` : '';
+      const message =
+        typeof obj.error.message === 'string'
+          ? obj.error.message
+          : JSON.stringify(obj.error);
+      return `HTTP ${status}: ${code}${message}`;
+    }
+    if (typeof obj.ErrorDetails?.Message === 'string' && obj.ErrorDetails.Message.trim()) {
+      return `HTTP ${status}: ${obj.ErrorDetails.Message.trim()}`;
+    }
+    if (typeof obj.message === 'string' && obj.message.trim()) {
+      return `HTTP ${status}: ${obj.message.trim()}`;
+    }
+    try {
+      return `HTTP ${status}: ${JSON.stringify(obj)}`;
+    } catch {
+      // fall through
+    }
+  }
+  if (rawText.trim()) {
+    return `HTTP ${status}: ${rawText.trim().slice(0, 240)}`;
+  }
+  return `HTTP ${status}: Request failed`;
+}
+
 async function fetchJson<T>(params: Record<string, string | number | undefined>): Promise<T> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
@@ -18,17 +50,22 @@ async function fetchJson<T>(params: Record<string, string | number | undefined>)
   const resp = await fetch(`${API_BASE}?${qs.toString()}`, {
     headers: { Accept: 'application/json' },
   });
-  if (!resp.ok) {
-    let msg = `Request failed (${resp.status})`;
+  const rawText = await resp.text();
+  let parsed: unknown = null;
+  if (rawText) {
     try {
-      const errData = await resp.json();
-      if (errData?.error) msg = errData.error;
+      parsed = JSON.parse(rawText);
     } catch {
-      // ignore parse failure
+      parsed = null;
     }
-    throw new Error(msg);
   }
-  return resp.json() as Promise<T>;
+  if (!resp.ok) {
+    throw new Error(extractErrorMessage(parsed, rawText, resp.status));
+  }
+  if (parsed === null) {
+    throw new Error(`HTTP ${resp.status}: Server returned non-JSON response (${rawText.slice(0, 120)})`);
+  }
+  return parsed as T;
 }
 
 export async function searchStops(query: string, mode?: TransportModeKey): Promise<StopItem[]> {

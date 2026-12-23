@@ -1,4 +1,4 @@
-import { dispatchTfnswRequest } from '../../server/tfnswHandler';
+import { dispatchTfnswRequest } from '../../api/tfnsw';
 
 export async function handler(event: { queryStringParameters?: Record<string, string | undefined>; httpMethod?: string }) {
   const headers = {

@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import dotenv from 'dotenv';
-import { dispatchTfnswRequest } from './server/tfnswHandler';
+import { dispatchTfnswRequest } from './api/tfnsw';
 
 dotenv.config();
 
